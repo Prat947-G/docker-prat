@@ -1,81 +1,12 @@
 # Unit V: Maven and GitHub Actions
 
-This file contains 10 practical questions with simple solutions for Unit V topics:
+Prepared by: `hackerpra`
 
-- Maven build automation
-- POM and lifecycle
-- Plugins and dependency management
-- Dockerizing Maven apps
-- GitHub Actions CI workflows
+## 1. Create a simple Maven `pom.xml` file.
 
-## 1. Why do we use Maven? Explain its advantages.
+### Question
 
-### Solution
-
-Maven is a build automation and dependency management tool mainly used for Java projects.
-
-Advantages:
-
-- Standard project structure
-- Easy dependency management
-- Automated build lifecycle
-- Plugin support
-- Better project consistency
-
-Maven solves problems like:
-
-- Manual jar handling
-- Repeated build commands
-- Version conflicts
-- Complex project packaging
-
-## 2. Write the standard Maven project directory structure.
-
-### Solution
-
-Standard Maven structure:
-
-```text
-project-name/
-|-- pom.xml
-|-- src/
-|   |-- main/
-|   |   |-- java/
-|   |   |-- resources/
-|   |-- test/
-|       |-- java/
-|       |-- resources/
-|-- target/
-```
-
-Meaning:
-
-- `src/main/java`: application source code
-- `src/main/resources`: config files
-- `src/test/java`: test classes
-- `target`: compiled output and jar files
-
-## 3. Explain important Maven lifecycle phases.
-
-### Solution
-
-Important Maven lifecycle phases:
-
-1. `validate` checks project structure
-2. `compile` compiles source code
-3. `test` runs unit tests
-4. `package` creates jar or war
-5. `verify` checks package quality
-6. `install` installs artifact to local repository
-7. `deploy` uploads artifact to remote repository
-
-Common command:
-
-```bash
-mvn clean install
-```
-
-## 4. Write a simple `pom.xml` for a Java project with JUnit dependency.
+Write a simple `pom.xml` file for a Java project with JUnit dependency.
 
 ### Solution
 
@@ -100,77 +31,49 @@ mvn clean install
 </project>
 ```
 
-Here:
-
-- `groupId` identifies organization
-- `artifactId` identifies project
-- `version` identifies release version
-- `scope test` means dependency is only used during testing
-
-## 5. Explain dependency scope and transitive dependency.
-
-### Solution
-
-Dependency scope tells Maven where a dependency should be used.
-
-Common scopes:
-
-- `compile`
-- `test`
-- `provided`
-- `runtime`
-
-Transitive dependency means:
-
-- If project A depends on B
-- And B depends on C
-- Then Maven can automatically bring C into A
-
-Problem:
-
-- Multiple libraries may use different versions of same dependency
-
-Solution:
-
-- Use `dependencyManagement`
-- Set explicit versions in `pom.xml`
-
-## 6. Write a Maven plugin example for compiler and surefire plugin.
-
-### Solution
-
-```xml
-<build>
-    <plugins>
-        <plugin>
-            <groupId>org.apache.maven.plugins</groupId>
-            <artifactId>maven-compiler-plugin</artifactId>
-            <version>3.11.0</version>
-            <configuration>
-                <source>17</source>
-                <target>17</target>
-            </configuration>
-        </plugin>
-
-        <plugin>
-            <groupId>org.apache.maven.plugins</groupId>
-            <artifactId>maven-surefire-plugin</artifactId>
-            <version>3.2.5</version>
-        </plugin>
-    </plugins>
-</build>
-```
-
 Use:
 
-- Compiler plugin compiles Java code
-- Surefire plugin runs unit tests
+- `groupId` identifies the organization
+- `artifactId` identifies the project
+- `version` identifies release version
 
-## 7. How do you dockerize a Maven-based Java application?
+## 2. Explain the Maven build lifecycle with commands.
+
+### Question
+
+Explain important Maven lifecycle phases and give common commands.
 
 ### Solution
 
-Example Dockerfile:
+Important phases:
+
+1. `validate`
+2. `compile`
+3. `test`
+4. `package`
+5. `verify`
+6. `install`
+7. `deploy`
+
+Useful commands:
+
+```powershell
+mvn validate
+mvn compile
+mvn test
+mvn package
+mvn clean install
+```
+
+## 3. Write a Dockerfile for backend service.
+
+### Question
+
+Create a Dockerfile for a backend application.
+
+### Solution
+
+Example backend Dockerfile for Spring Boot:
 
 ```dockerfile
 FROM maven:3.9.6-eclipse-temurin-17 AS build
@@ -181,50 +84,114 @@ RUN mvn clean package -DskipTests
 
 FROM eclipse-temurin:17
 WORKDIR /app
-COPY --from=build /app/target/demo-app-1.0.0.jar app.jar
+COPY --from=build /app/target/*.jar app.jar
 EXPOSE 8080
 ENTRYPOINT ["java", "-jar", "app.jar"]
 ```
 
-Benefits:
+This Dockerfile:
 
-- Uses Maven to build the jar
-- Uses smaller runtime image for execution
-- Supports multi-stage build
+- Builds the jar in stage 1
+- Runs the jar in stage 2
+- Uses multi-stage build
 
-## 8. What is GitHub Actions? Explain workflow, job, step, and runner.
+## 4. Write a Dockerfile for frontend service.
 
-### Solution
+### Question
 
-GitHub Actions is a CI/CD service used to automate build, test, and deployment tasks.
-
-Main terms:
-
-- `Workflow`: automation file inside `.github/workflows`
-- `Job`: a group of steps
-- `Step`: one command or action
-- `Runner`: machine that executes the workflow
-
-Example flow:
-
-1. Push code to GitHub
-2. Workflow starts
-3. Runner checks out the code
-4. Build and test commands execute
-
-## 9. Write a simple GitHub Actions workflow for a Maven project.
+Create a Dockerfile for a frontend application.
 
 ### Solution
 
-File: `.github/workflows/maven.yml`
+Example frontend Dockerfile for React app:
+
+```dockerfile
+FROM node:18 AS build
+WORKDIR /app
+COPY package*.json ./
+RUN npm install
+COPY . .
+RUN npm run build
+
+FROM nginx:latest
+COPY --from=build /app/build /usr/share/nginx/html
+EXPOSE 80
+CMD ["nginx", "-g", "daemon off;"]
+```
+
+This Dockerfile:
+
+- Builds frontend using Node.js
+- Serves built files through Nginx
+
+## 5. Write `docker-compose.yml` and `init.sql` for a multi-container app.
+
+### Question
+
+Write a `docker-compose.yml` file for `frontend + backend + database` and also write a simple `init.sql` file if initialization is required.
+
+### Solution
+
+### `docker-compose.yml`
 
 ```yaml
-name: Maven CI
+version: "3.8"
+
+services:
+  db:
+    image: mysql:8
+    container_name: app_db
+    environment:
+      MYSQL_ROOT_PASSWORD: root123
+      MYSQL_DATABASE: studentdb
+    volumes:
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+
+  backend:
+    build: ./backend
+    container_name: app_backend
+    ports:
+      - "8080:8080"
+    depends_on:
+      - db
+
+  frontend:
+    build: ./frontend
+    container_name: app_frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+```
+
+### `init.sql`
+
+```sql
+CREATE TABLE IF NOT EXISTS students (
+  id INT PRIMARY KEY AUTO_INCREMENT,
+  name VARCHAR(100)
+);
+
+INSERT INTO students (name) VALUES ('hackerpra');
+```
+
+## 6. Write a complete GitHub Actions `ci-cd.yml` file.
+
+### Question
+
+Write a complete `ci-cd.yml` GitHub Actions workflow that builds the project when code is pushed to the `main` branch.
+
+### Solution
+
+Create file:
+
+`.github/workflows/ci-cd.yml`
+
+```yaml
+name: CI-CD Pipeline
 
 on:
   push:
-    branches: [ "main" ]
-  pull_request:
     branches: [ "main" ]
 
 jobs:
@@ -241,58 +208,27 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      - name: Build with Maven
-        run: mvn clean install
+      - name: Build backend
+        run: mvn clean package
+        working-directory: ./backend
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 18
+
+      - name: Install frontend dependencies
+        run: npm install
+        working-directory: ./frontend
+
+      - name: Build frontend
+        run: npm run build
+        working-directory: ./frontend
 ```
 
-This workflow:
+Result:
 
-- Runs on push and pull request
-- Sets up Java
-- Builds project using Maven
-
-## 10. How can GitHub Actions build and push a Docker image to GHCR?
-
-### Solution
-
-Example workflow:
-
-```yaml
-name: Docker Build and Push
-
-on:
-  push:
-    branches: [ "main" ]
-
-jobs:
-  docker:
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-
-      - name: Log in to GHCR
-        uses: docker/login-action@v3
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Build and push image
-        uses: docker/build-push-action@v6
-        with:
-          context: .
-          push: true
-          tags: ghcr.io/username/demo-app:latest
-```
-
-Important points:
-
-- `docker/login-action` logs in to registry
-- `docker/build-push-action` builds and pushes the image
-- GitHub secrets are used for safe authentication
-
-Conclusion:
-
-Maven automates Java project builds, while GitHub Actions automates CI/CD workflows such as build, test, and container image publishing.
+- On every push to `main`
+- Backend is built
+- Frontend is built
+- CI starts automatically

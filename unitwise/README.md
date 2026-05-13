@@ -1,14 +1,11 @@
-# INT-332 Practical Questions and Solutions
+# INT-332 Unitwise Practical File
 
-This folder contains unitwise practical questions and simple student-friendly solutions based on the syllabus you shared.
+Prepared by: `hackerpra`
 
-Folders:
+This folder contains short practical questions with solutions for:
 
-- `unit-4-docker-and-compose`
-- `unit-5-maven-and-github-actions`
-- `unit-6-jenkins`
+- Unit IV: Docker and Docker Compose
+- Unit V: Maven and GitHub Actions
+- Unit VI: Jenkins
 
-Note:
-
-- The Google Classroom link could not be accessed from here because it requires login.
-- These questions are prepared from the shared syllabus topics so you can study, submit, or upload them to GitHub in an organized way.
+Each unit now contains only `6` practical questions with simple student-style answers.
